@@ -36,11 +36,16 @@ class ButtonMapTest {
     }
 
     @Test
-    fun remappedTriggerKeyDoesNotFillTheAnalogAxis() {
+    fun triggerKeyStillPullsTheAxisWhenTheButtonIsRemapped() {
         ButtonMap.setButton(6, 0)
-        val mapped = ButtonMap.apply(ControllerSnapshot(buttons = Pad.L2))
-        assertEquals(0f, mapped.leftTrigger, 0.001f)
-        assertEquals(Pad.A, mapped.buttons)
+        ButtonMap.setButton(7, ButtonMap.UNMAPPED)
+        val left = ButtonMap.apply(ControllerSnapshot(buttons = Pad.L2))
+        assertEquals(1f, left.leftTrigger, 0.001f)
+        assertEquals(Pad.A, left.buttons)
+
+        val right = ButtonMap.apply(ControllerSnapshot(buttons = Pad.R2))
+        assertEquals(1f, right.rightTrigger, 0.001f)
+        assertEquals(0, right.buttons)
     }
 
     @Test

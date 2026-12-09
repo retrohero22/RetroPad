@@ -157,6 +157,16 @@ class HidReportTest {
     }
 
     @Test
+    fun unmappedR2StillPullsTheTriggerAndNotStart() {
+        ButtonMap.setButton(7, ButtonMap.UNMAPPED)
+        val report = HidReport.encode(ControllerSnapshot(buttons = Pad.R2))
+        assertEquals(0, report[4].u())
+        assertEquals(255, report[5].u())
+        assertEquals(0, report[7].u())
+        assertEquals(0, report[8].u())
+    }
+
+    @Test
     fun selectAndStartUseTheButtonsTheMacReads() {
         val select = HidReport.encode(ControllerSnapshot(buttons = Pad.SELECT))
         assertEquals(Pad.L2, select[7].u())
@@ -177,6 +187,14 @@ class HidReportTest {
         assertEquals(0x09, HidReport.descriptor[2].u())
         assertEquals(0x05, HidReport.descriptor[3].u())
         assertEquals(0x08.toByte(), HidReport.SUBCLASS)
+    }
+
+    @Test
+    fun triggersAreRxAndRySoTheMacReadsR2() {
+        val descriptor = HidReport.descriptor.map { it.u() }
+        val triggers = listOf(0x09, 0x33, 0x09, 0x34)
+        assertEquals(true, descriptor.windowed(triggers.size).any { it == triggers })
+        assertEquals(false, descriptor.windowed(2).any { it == listOf(0x05, 0x02) })
     }
 }
 

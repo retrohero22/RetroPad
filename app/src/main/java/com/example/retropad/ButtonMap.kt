@@ -79,18 +79,13 @@ object ButtonMap {
 
         add(snapshot.leftTrigger, leftMode)
         add(snapshot.rightTrigger, rightMode)
-        // A Pocket that reports L2 or R2 only as a key still needs a full analog press
-        // on the default Xbox layout. Remapping that key away from L2 or R2 skips this.
-        if (sanitize(snapshot.leftTrigger) <= 0f &&
-            (snapshot.buttons and Pad.L2) != 0 &&
-            sends(dest, Pad.L2, Pad.L2)
-        ) {
+        // The Pocket often reports a trigger only as its button. That press still
+        // pulls the analog axis when the axis itself is at rest. The button map
+        // decides whether a digital L2 or R2 button is also sent.
+        if (sanitize(snapshot.leftTrigger) <= 0f && (snapshot.buttons and Pad.L2) != 0) {
             add(1f, analogPortion(leftMode))
         }
-        if (sanitize(snapshot.rightTrigger) <= 0f &&
-            (snapshot.buttons and Pad.R2) != 0 &&
-            sends(dest, Pad.R2, Pad.R2)
-        ) {
+        if (sanitize(snapshot.rightTrigger) <= 0f && (snapshot.buttons and Pad.R2) != 0) {
             add(1f, analogPortion(rightMode))
         }
         return MappedControls(hidButtons or extra, left, right)
