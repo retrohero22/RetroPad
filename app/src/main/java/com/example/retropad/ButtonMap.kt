@@ -27,10 +27,10 @@ object ButtonMap {
     var buttons: IntArray = identity()
 
     @Volatile
-    var leftTrigger: TriggerMode = TriggerMode.ANALOG_LEFT_AND_L2
+    var leftTrigger: TriggerMode = TriggerMode.ANALOG_LEFT
 
     @Volatile
-    var rightTrigger: TriggerMode = TriggerMode.ANALOG_RIGHT_AND_R2
+    var rightTrigger: TriggerMode = TriggerMode.ANALOG_RIGHT
 
     fun identity(): IntArray = IntArray(COUNT) { it }
 
@@ -44,8 +44,8 @@ object ButtonMap {
 
     fun resetToDefault() {
         buttons = identity()
-        leftTrigger = TriggerMode.ANALOG_LEFT_AND_L2
-        rightTrigger = TriggerMode.ANALOG_RIGHT_AND_R2
+        leftTrigger = TriggerMode.ANALOG_LEFT
+        rightTrigger = TriggerMode.ANALOG_RIGHT
     }
 
     fun apply(snapshot: ControllerSnapshot): MappedControls {
@@ -99,8 +99,8 @@ object ButtonMap {
     fun load(context: Context) {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         buttons = parseButtons(prefs.getString(KEY_BUTTONS, null))
-        leftTrigger = parseMode(prefs.getString(KEY_LEFT, null), TriggerMode.ANALOG_LEFT_AND_L2)
-        rightTrigger = parseMode(prefs.getString(KEY_RIGHT, null), TriggerMode.ANALOG_RIGHT_AND_R2)
+        leftTrigger = parseMode(prefs.getString(KEY_LEFT, null), TriggerMode.ANALOG_LEFT)
+        rightTrigger = parseMode(prefs.getString(KEY_RIGHT, null), TriggerMode.ANALOG_RIGHT)
     }
 
     fun save(context: Context) {

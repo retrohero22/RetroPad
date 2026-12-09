@@ -19,7 +19,7 @@ class ButtonMapTest {
         val triggers = ButtonMap.apply(ControllerSnapshot(leftTrigger = 1f, rightTrigger = 0.5f))
         assertEquals(1f, triggers.leftTrigger, 0.001f)
         assertEquals(0.5f, triggers.rightTrigger, 0.001f)
-        assertEquals(Pad.L2 or Pad.R2, triggers.buttons)
+        assertEquals(0, triggers.buttons)
 
         val keyOnly = ButtonMap.apply(ControllerSnapshot(buttons = Pad.L2))
         assertEquals(1f, keyOnly.leftTrigger, 0.001f)
@@ -68,8 +68,8 @@ class ButtonMapTest {
         ButtonMap.rightTrigger = ButtonMap.TriggerMode.DIGITAL_L2
         ButtonMap.resetToDefault()
         assertArrayEquals(ButtonMap.identity(), ButtonMap.buttons)
-        assertEquals(ButtonMap.TriggerMode.ANALOG_LEFT_AND_L2, ButtonMap.leftTrigger)
-        assertEquals(ButtonMap.TriggerMode.ANALOG_RIGHT_AND_R2, ButtonMap.rightTrigger)
+        assertEquals(ButtonMap.TriggerMode.ANALOG_LEFT, ButtonMap.leftTrigger)
+        assertEquals(ButtonMap.TriggerMode.ANALOG_RIGHT, ButtonMap.rightTrigger)
     }
 
     @Test

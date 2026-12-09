@@ -54,11 +54,12 @@ class HidReportTest {
         val analog = HidReport.encode(ControllerSnapshot(leftTrigger = 1f, rightTrigger = 0.5f))
         assertEquals(255, analog[4].u())
         assertEquals(128, analog[5].u())
-        assertEquals(Pad.L2 or Pad.R2, analog[7].u())
+        assertEquals(0, analog[7].u())
 
         val digital = HidReport.encode(ControllerSnapshot(buttons = Pad.L2))
         assertEquals(255, digital[4].u())
-        assertEquals(Pad.L2, digital[7].u())
+        assertEquals(0, digital[7].u())
+        assertEquals(Pad.SELECT shr 8, digital[8].u())
 
         val noise = HidReport.encode(ControllerSnapshot(leftTrigger = 0.05f))
         assertEquals(13, noise[4].u())
@@ -84,8 +85,12 @@ class HidReportTest {
         val report = HidReport.encode(ControllerSnapshot(rx = 1f, ry = -1f))
         assertEquals(128, report[0].u())
         assertEquals(128, report[1].u())
-        assertEquals(255, HidReport.encode(ControllerSnapshot(rx = 1f))[2].u())
-        assertEquals(1, HidReport.encode(ControllerSnapshot(ry = -1f))[3].u())
+        val right = HidReport.encode(ControllerSnapshot(rx = 1f))
+        assertEquals(128, right[2].u())
+        assertEquals(255, right[3].u())
+        val up = HidReport.encode(ControllerSnapshot(ry = -1f))
+        assertEquals(1, up[2].u())
+        assertEquals(128, up[3].u())
     }
 
     @Test
@@ -143,11 +148,26 @@ class HidReportTest {
         val digital = HidReport.encode(ControllerSnapshot(leftTrigger = 1f))
         assertEquals(0, digital[4].u())
         assertEquals(0, digital[5].u())
-        assertEquals(Pad.R2, digital[7].u())
+        assertEquals(0, digital[7].u())
+        assertEquals(Pad.START shr 8, digital[8].u())
 
         val light = HidReport.encode(ControllerSnapshot(leftTrigger = 0.05f))
         assertEquals(0, light[4].u())
         assertEquals(0, light[7].u())
+    }
+
+    @Test
+    fun selectAndStartUseTheButtonsTheMacReads() {
+        val select = HidReport.encode(ControllerSnapshot(buttons = Pad.SELECT))
+        assertEquals(Pad.L2, select[7].u())
+        assertEquals(0, select[8].u())
+
+        val start = HidReport.encode(ControllerSnapshot(buttons = Pad.START))
+        assertEquals(Pad.R2, start[7].u())
+        assertEquals(0, start[8].u())
+
+        assertEquals(Pad.SELECT shr 8, HidReport.macButtons(Pad.L2) shr 8)
+        assertEquals(Pad.START shr 8, HidReport.macButtons(Pad.R2) shr 8)
     }
 
     @Test

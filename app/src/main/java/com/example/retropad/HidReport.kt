@@ -67,20 +67,37 @@ object HidReport {
         val (lx, ly) = StickProcessor.process(snapshot.lx, snapshot.ly, isLeft = true)
         val (rx, ry) = StickProcessor.process(snapshot.rx, snapshot.ry, isLeft = false)
         val mapped = ButtonMap.apply(snapshot)
-        // The Pocket's left stick reports a quarter turn off: right arrives as up,
-        // left as down, up as right, and down as left. Exchange the axes after
+        // Both Pocket sticks report a quarter turn off: right arrives as up,
+        // left as down, up as right, and down as left. Exchange each pair after
         // deadzone and invert so those settings still match the stick directions.
+        val buttons = macButtons(mapped.buttons)
         return byteArrayOf(
             axisByte(ly),
             axisByte(lx),
-            axisByte(rx),
             axisByte(ry),
+            axisByte(rx),
             triggerByte(mapped.leftTrigger),
             triggerByte(mapped.rightTrigger),
             (Pad.hidHat(mapped.buttons) and 0x0F).toByte(),
-            (mapped.buttons and 0xFF).toByte(),
-            ((mapped.buttons shr 8) and 0xFF).toByte(),
+            (buttons and 0xFF).toByte(),
+            ((buttons shr 8) and 0xFF).toByte(),
         )
+    }
+
+    /**
+     * macOS treats button 7 as Select and button 8 as Start on this generic pad.
+     * Those are our L2 and R2 slots, which is why the triggers paused the game
+     * and opened the map. Select and Start take those slots. Digital L2 and R2
+     * move to the slots Select and Start used to occupy.
+     */
+    internal fun macButtons(buttons: Int): Int {
+        val moved = Pad.L2 or Pad.R2 or Pad.SELECT or Pad.START
+        var out = buttons and moved.inv()
+        if ((buttons and Pad.SELECT) != 0) out = out or Pad.L2
+        if ((buttons and Pad.START) != 0) out = out or Pad.R2
+        if ((buttons and Pad.L2) != 0) out = out or Pad.SELECT
+        if ((buttons and Pad.R2) != 0) out = out or Pad.START
+        return out
     }
 
     private fun axisByte(processed: Float): Byte {

@@ -55,7 +55,7 @@
     <string name="mapping_sends">%1$s sends</string>
     <string name="mapping_current">Sends %1$s</string>
     <string name="reset_mapping">Reset to default</string>
-    <string name="reset_mapping_hint">Restores the Xbox layout. A is the south button, and each trigger is analog plus its button.</string>
+    <string name="reset_mapping_hint">Restores the default layout. A is the south button, and each trigger sends its analog axis only.</string>
     <string name="pad_a">A</string>
     <string name="pad_b">B</string>
     <string name="pad_x">X</string>
