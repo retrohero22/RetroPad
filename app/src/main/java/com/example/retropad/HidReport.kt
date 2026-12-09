@@ -4,7 +4,7 @@ import kotlin.math.roundToInt
 
 object HidReport {
     const val REPORT_ID = 1
-    const val SIZE = 9
+    const val SIZE = 8
 
     /**
      * SDP subclass byte written into the HID Class of Device.
@@ -29,22 +29,19 @@ object HidReport {
         0x75, 0x08,
         0x95.toByte(), 0x04,
         0x81.toByte(), 0x02,
-        // L2 already reaches the Mac as Brake. Accelerator does not, so R2
-        // is its own Ry axis. Rx stays unused so it cannot become a second stick.
+        // L2 and R2 are the same kind of control. A press is on, a release is
+        // off, and the depth of the pull is not sent.
         0x05, 0x02, //     Usage Page (Simulation Controls)
         0x09, 0xC5.toByte(), // Brake, left trigger
+        0x09, 0xC4.toByte(), // Accelerator, right trigger
         0x15, 0x00,
-        0x26, 0xFF.toByte(), 0x00,
-        0x75, 0x08,
-        0x95.toByte(), 0x01,
+        0x25, 0x01, //     Logical Maximum (1)
+        0x75, 0x01,
+        0x95.toByte(), 0x02,
         0x81.toByte(), 0x02,
-        0x05, 0x01, //     Usage Page (Generic Desktop)
-        0x09, 0x34, //     Ry, right trigger
-        0x15, 0x00,
-        0x26, 0xFF.toByte(), 0x00,
-        0x75, 0x08,
+        0x75, 0x06, //     Pad the two bits out to a byte
         0x95.toByte(), 0x01,
-        0x81.toByte(), 0x02,
+        0x81.toByte(), 0x03,
         0x05, 0x01,
         0x09, 0x39, //     Hat switch
         0x15, 0x00,
@@ -84,8 +81,7 @@ object HidReport {
             axisByte(lx),
             axisByte(ry),
             axisByte(rx),
-            triggerByte(mapped.leftTrigger),
-            triggerByte(mapped.rightTrigger),
+            triggerBits(mapped.leftTrigger, mapped.rightTrigger),
             (Pad.hidHat(mapped.buttons) and 0x0F).toByte(),
             (buttons and 0xFF).toByte(),
             ((buttons shr 8) and 0xFF).toByte(),
@@ -113,8 +109,17 @@ object HidReport {
         return ((processed * 127f) + 128f).roundToInt().coerceIn(0, 255).toByte()
     }
 
-    private fun triggerByte(trigger: Float): Byte {
-        if (trigger.isNaN()) return 0
-        return (trigger.coerceIn(0f, 1f) * 255f).roundToInt().coerceIn(0, 255).toByte()
+    private fun triggerBits(left: Float, right: Float): Byte {
+        var bits = 0
+        if (pressed(left)) bits = bits or 0x01
+        if (pressed(right)) bits = bits or 0x02
+        return bits.toByte()
     }
+
+    private fun pressed(trigger: Float): Boolean {
+        if (trigger.isNaN()) return false
+        return trigger >= CLICK
+    }
+
+    private const val CLICK = 0.12f
 }

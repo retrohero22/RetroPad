@@ -27,10 +27,9 @@ class HidReportTest {
         assertEquals(128, report[2].u())
         assertEquals(128, report[3].u())
         assertEquals(0, report[4].u())
-        assertEquals(0, report[5].u())
-        assertEquals(8, report[6].u())
+        assertEquals(8, report[5].u())
+        assertEquals(0, report[6].u())
         assertEquals(0, report[7].u())
-        assertEquals(0, report[8].u())
     }
 
     @Test
@@ -46,24 +45,23 @@ class HidReportTest {
         assertEquals(128, up[1].u())
         assertEquals(38, report[0].u())
         assertEquals(218, report[1].u())
-        assertEquals(1, report[7].u())
+        assertEquals(1, report[6].u())
     }
 
     @Test
-    fun triggersBecomeAnalogAndDigital() {
-        val analog = HidReport.encode(ControllerSnapshot(leftTrigger = 1f, rightTrigger = 0.5f))
-        assertEquals(255, analog[4].u())
-        assertEquals(128, analog[5].u())
-        assertEquals(0, analog[7].u())
+    fun triggersArePressedOrReleased() {
+        val pressed = HidReport.encode(ControllerSnapshot(leftTrigger = 1f, rightTrigger = 0.5f))
+        assertEquals(0x03, pressed[4].u())
+        assertEquals(0, pressed[6].u())
 
         val digital = HidReport.encode(ControllerSnapshot(buttons = Pad.L2))
-        assertEquals(255, digital[4].u())
-        assertEquals(0, digital[7].u())
-        assertEquals(Pad.SELECT shr 8, digital[8].u())
+        assertEquals(0x01, digital[4].u())
+        assertEquals(0, digital[6].u())
+        assertEquals(Pad.SELECT shr 8, digital[7].u())
 
         val noise = HidReport.encode(ControllerSnapshot(leftTrigger = 0.05f))
-        assertEquals(13, noise[4].u())
-        assertEquals(0, noise[7].u())
+        assertEquals(0, noise[4].u())
+        assertEquals(0, noise[6].u())
     }
 
     @Test
@@ -74,8 +72,8 @@ class HidReportTest {
         assertEquals(8, Pad.hidHat(0))
 
         val report = HidReport.encode(ControllerSnapshot(buttons = Pad.UP or Pad.RIGHT))
-        assertEquals(1, report[6].u())
-        assertEquals(0x90, report[8].u())
+        assertEquals(1, report[5].u())
+        assertEquals(0x90, report[7].u())
     }
 
     @Test
@@ -124,57 +122,54 @@ class HidReportTest {
         val report = HidReport.encode(ControllerSnapshot(lx = 1f, buttons = Pad.A))
         assertEquals(128, report[0].u())
         assertEquals(255, report[1].u())
-        assertEquals(Pad.B, report[7].u())
+        assertEquals(Pad.B, report[6].u())
     }
 
     @Test
     fun remappedDpadLeavesTheHat() {
         ButtonMap.setButton(12, 0)
         val report = HidReport.encode(ControllerSnapshot(buttons = Pad.UP))
-        assertEquals(8, report[6].u())
-        assertEquals(Pad.A, report[7].u())
-        assertEquals(0, report[8].u())
+        assertEquals(8, report[5].u())
+        assertEquals(Pad.A, report[6].u())
+        assertEquals(0, report[7].u())
     }
 
     @Test
     fun triggerCanBecomeTheOtherAnalogOrADigitalButton() {
         ButtonMap.leftTrigger = ButtonMap.TriggerMode.ANALOG_RIGHT
         val swapped = HidReport.encode(ControllerSnapshot(leftTrigger = 1f))
-        assertEquals(0, swapped[4].u())
-        assertEquals(255, swapped[5].u())
-        assertEquals(0, swapped[7].u())
+        assertEquals(0x02, swapped[4].u())
+        assertEquals(0, swapped[6].u())
 
         ButtonMap.leftTrigger = ButtonMap.TriggerMode.DIGITAL_R2
         val digital = HidReport.encode(ControllerSnapshot(leftTrigger = 1f))
         assertEquals(0, digital[4].u())
-        assertEquals(0, digital[5].u())
-        assertEquals(0, digital[7].u())
-        assertEquals(Pad.START shr 8, digital[8].u())
+        assertEquals(0, digital[6].u())
+        assertEquals(Pad.START shr 8, digital[7].u())
 
         val light = HidReport.encode(ControllerSnapshot(leftTrigger = 0.05f))
         assertEquals(0, light[4].u())
-        assertEquals(0, light[7].u())
+        assertEquals(0, light[6].u())
     }
 
     @Test
     fun unmappedR2StillPullsTheTriggerAndNotStart() {
         ButtonMap.setButton(7, ButtonMap.UNMAPPED)
         val report = HidReport.encode(ControllerSnapshot(buttons = Pad.R2))
-        assertEquals(0, report[4].u())
-        assertEquals(255, report[5].u())
+        assertEquals(0x02, report[4].u())
+        assertEquals(0, report[6].u())
         assertEquals(0, report[7].u())
-        assertEquals(0, report[8].u())
     }
 
     @Test
     fun selectAndStartUseTheButtonsTheMacReads() {
         val select = HidReport.encode(ControllerSnapshot(buttons = Pad.SELECT))
-        assertEquals(Pad.L2, select[7].u())
-        assertEquals(0, select[8].u())
+        assertEquals(Pad.L2, select[6].u())
+        assertEquals(0, select[7].u())
 
         val start = HidReport.encode(ControllerSnapshot(buttons = Pad.START))
-        assertEquals(Pad.R2, start[7].u())
-        assertEquals(0, start[8].u())
+        assertEquals(Pad.R2, start[6].u())
+        assertEquals(0, start[7].u())
 
         assertEquals(Pad.SELECT shr 8, HidReport.macButtons(Pad.L2) shr 8)
         assertEquals(Pad.START shr 8, HidReport.macButtons(Pad.R2) shr 8)
@@ -190,13 +185,12 @@ class HidReportTest {
     }
 
     @Test
-    fun leftTriggerStaysBrakeAndRightTriggerIsRy() {
+    fun triggersAreIdenticalOnOffControls() {
         val descriptor = HidReport.descriptor.map { it.u() }
-        val brake = listOf(0x05, 0x02, 0x09, 0xC5)
-        assertEquals(true, descriptor.windowed(brake.size).any { it == brake })
-        assertEquals(true, descriptor.windowed(2).any { it == listOf(0x09, 0x34) })
-        assertEquals(false, descriptor.windowed(2).any { it == listOf(0x09, 0xC4) })
+        val triggers = listOf(0x09, 0xC5, 0x09, 0xC4, 0x15, 0x00, 0x25, 0x01, 0x75, 0x01, 0x95, 0x02)
+        assertEquals(true, descriptor.windowed(triggers.size).any { it == triggers })
         assertEquals(false, descriptor.windowed(2).any { it == listOf(0x09, 0x33) })
+        assertEquals(false, descriptor.windowed(2).any { it == listOf(0x09, 0x34) })
     }
 }
 

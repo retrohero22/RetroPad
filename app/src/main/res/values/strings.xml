@@ -39,8 +39,8 @@
     <string name="button_mapping_summary">Choose the HID button each Pocket button sends.</string>
     <string name="mapping_live">Changes apply immediately.</string>
     <string name="section_buttons">Buttons</string>
-    <string name="section_triggers">Analog triggers</string>
-    <string name="trigger_hint">Send each analog trigger as an axis, a button, or both.</string>
+    <string name="section_triggers">Triggers</string>
+    <string name="trigger_hint">A trigger is pressed or released. How far it moves is not sent.</string>
     <string name="trigger_left">Left trigger</string>
     <string name="trigger_right">Right trigger</string>
     <string name="trigger_analog_left_and_l2">Analog left and L2</string>
@@ -55,7 +55,7 @@
     <string name="mapping_sends">%1$s sends</string>
     <string name="mapping_current">Sends %1$s</string>
     <string name="reset_mapping">Reset to default</string>
-    <string name="reset_mapping_hint">Restores the default layout. A is the south button, and each trigger sends its analog axis only.</string>
+    <string name="reset_mapping_hint">Restores the default layout. A is the south button, and each trigger sends a press only.</string>
     <string name="pad_a">A</string>
     <string name="pad_b">B</string>
     <string name="pad_x">X</string>

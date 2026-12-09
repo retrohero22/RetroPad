@@ -80,7 +80,7 @@ object ButtonMap {
         add(snapshot.leftTrigger, leftMode)
         add(snapshot.rightTrigger, rightMode)
         // The Pocket often reports a trigger only as its button. That press still
-        // pulls the analog axis when the axis itself is at rest. The button map
+        // counts as a click when the axis itself is at rest. The button map
         // decides whether a digital L2 or R2 button is also sent.
         if (sanitize(snapshot.leftTrigger) <= 0f && (snapshot.buttons and Pad.L2) != 0) {
             add(1f, analogPortion(leftMode))
