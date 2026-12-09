@@ -190,11 +190,13 @@ class HidReportTest {
     }
 
     @Test
-    fun triggersAreRxAndRySoTheMacReadsR2() {
+    fun leftTriggerStaysBrakeAndRightTriggerIsRy() {
         val descriptor = HidReport.descriptor.map { it.u() }
-        val triggers = listOf(0x09, 0x33, 0x09, 0x34)
-        assertEquals(true, descriptor.windowed(triggers.size).any { it == triggers })
-        assertEquals(false, descriptor.windowed(2).any { it == listOf(0x05, 0x02) })
+        val brake = listOf(0x05, 0x02, 0x09, 0xC5)
+        assertEquals(true, descriptor.windowed(brake.size).any { it == brake })
+        assertEquals(true, descriptor.windowed(2).any { it == listOf(0x09, 0x34) })
+        assertEquals(false, descriptor.windowed(2).any { it == listOf(0x09, 0xC4) })
+        assertEquals(false, descriptor.windowed(2).any { it == listOf(0x09, 0x33) })
     }
 }
 

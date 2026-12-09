@@ -29,14 +29,21 @@ object HidReport {
         0x75, 0x08,
         0x95.toByte(), 0x04,
         0x81.toByte(), 0x02,
-        // macOS maps Rx and Ry as the triggers when Z and Rz are already the
-        // right stick. Brake and Accelerator leave the right trigger unread.
-        0x09, 0x33, //     Rx left trigger
-        0x09, 0x34, //     Ry right trigger
+        // L2 already reaches the Mac as Brake. Accelerator does not, so R2
+        // is its own Ry axis. Rx stays unused so it cannot become a second stick.
+        0x05, 0x02, //     Usage Page (Simulation Controls)
+        0x09, 0xC5.toByte(), // Brake, left trigger
         0x15, 0x00,
         0x26, 0xFF.toByte(), 0x00,
         0x75, 0x08,
-        0x95.toByte(), 0x02,
+        0x95.toByte(), 0x01,
+        0x81.toByte(), 0x02,
+        0x05, 0x01, //     Usage Page (Generic Desktop)
+        0x09, 0x34, //     Ry, right trigger
+        0x15, 0x00,
+        0x26, 0xFF.toByte(), 0x00,
+        0x75, 0x08,
+        0x95.toByte(), 0x01,
         0x81.toByte(), 0x02,
         0x05, 0x01,
         0x09, 0x39, //     Hat switch
