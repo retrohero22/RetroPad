@@ -67,9 +67,12 @@ object HidReport {
         val (lx, ly) = StickProcessor.process(snapshot.lx, snapshot.ly, isLeft = true)
         val (rx, ry) = StickProcessor.process(snapshot.rx, snapshot.ry, isLeft = false)
         val mapped = ButtonMap.apply(snapshot)
+        // The Pocket's left stick reports a quarter turn off: right arrives as up,
+        // left as down, up as right, and down as left. Exchange the axes after
+        // deadzone and invert so those settings still match the stick directions.
         return byteArrayOf(
-            axisByte(lx),
             axisByte(ly),
+            axisByte(lx),
             axisByte(rx),
             axisByte(ry),
             triggerByte(mapped.leftTrigger),

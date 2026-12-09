@@ -38,8 +38,14 @@ class HidReportTest {
         val report = HidReport.encode(
             ControllerSnapshot(lx = 1f, ly = -1f, buttons = Pad.A),
         )
-        assertEquals(255, HidReport.encode(ControllerSnapshot(lx = 1f)).first().u())
-        assertEquals(1, HidReport.encode(ControllerSnapshot(ly = -1f))[1].u())
+        val right = HidReport.encode(ControllerSnapshot(lx = 1f))
+        assertEquals(128, right[0].u())
+        assertEquals(255, right[1].u())
+        val up = HidReport.encode(ControllerSnapshot(ly = -1f))
+        assertEquals(1, up[0].u())
+        assertEquals(128, up[1].u())
+        assertEquals(38, report[0].u())
+        assertEquals(218, report[1].u())
         assertEquals(1, report[7].u())
     }
 
@@ -89,7 +95,8 @@ class HidReportTest {
         assertEquals(128, inside[0].u())
 
         val full = HidReport.encode(ControllerSnapshot(lx = 1f))
-        assertEquals(255, full[0].u())
+        assertEquals(128, full[0].u())
+        assertEquals(255, full[1].u())
     }
 
     @Test
@@ -110,7 +117,8 @@ class HidReportTest {
     fun mappingChangesTheButtonWithoutMovingTheStick() {
         ButtonMap.setButton(0, 1)
         val report = HidReport.encode(ControllerSnapshot(lx = 1f, buttons = Pad.A))
-        assertEquals(255, report[0].u())
+        assertEquals(128, report[0].u())
+        assertEquals(255, report[1].u())
         assertEquals(Pad.B, report[7].u())
     }
 
