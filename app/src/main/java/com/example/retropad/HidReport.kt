@@ -30,10 +30,11 @@ object HidReport {
         0x95.toByte(), 0x04,
         0x81.toByte(), 0x02,
         // L2 and R2 are the same kind of control. A press is on, a release is
-        // off, and the depth of the pull is not sent.
+        // off, and the depth of the pull is not sent. Spider-Man 2 sprints on
+        // the first bit, so that bit carries R2 and the second carries L2.
         0x05, 0x02, //     Usage Page (Simulation Controls)
-        0x09, 0xC5.toByte(), // Brake, left trigger
-        0x09, 0xC4.toByte(), // Accelerator, right trigger
+        0x09, 0xC5.toByte(), // Brake, carries the right trigger
+        0x09, 0xC4.toByte(), // Accelerator, carries the left trigger
         0x15, 0x00,
         0x25, 0x01, //     Logical Maximum (1)
         0x75, 0x01,
@@ -111,8 +112,8 @@ object HidReport {
 
     private fun triggerBits(left: Float, right: Float): Byte {
         var bits = 0
-        if (pressed(left)) bits = bits or 0x01
-        if (pressed(right)) bits = bits or 0x02
+        if (pressed(right)) bits = bits or 0x01
+        if (pressed(left)) bits = bits or 0x02
         return bits.toByte()
     }
 

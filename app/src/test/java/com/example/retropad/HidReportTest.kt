@@ -49,13 +49,21 @@ class HidReportTest {
     }
 
     @Test
+    fun rightTriggerFillsTheSprintBit() {
+        val right = HidReport.encode(ControllerSnapshot(rightTrigger = 1f))
+        assertEquals(0x01, right[4].u())
+        val left = HidReport.encode(ControllerSnapshot(leftTrigger = 1f))
+        assertEquals(0x02, left[4].u())
+    }
+
+    @Test
     fun triggersArePressedOrReleased() {
         val pressed = HidReport.encode(ControllerSnapshot(leftTrigger = 1f, rightTrigger = 0.5f))
         assertEquals(0x03, pressed[4].u())
         assertEquals(0, pressed[6].u())
 
         val digital = HidReport.encode(ControllerSnapshot(buttons = Pad.L2))
-        assertEquals(0x01, digital[4].u())
+        assertEquals(0x02, digital[4].u())
         assertEquals(0, digital[6].u())
         assertEquals(Pad.SELECT shr 8, digital[7].u())
 
@@ -138,7 +146,7 @@ class HidReportTest {
     fun triggerCanBecomeTheOtherAnalogOrADigitalButton() {
         ButtonMap.leftTrigger = ButtonMap.TriggerMode.ANALOG_RIGHT
         val swapped = HidReport.encode(ControllerSnapshot(leftTrigger = 1f))
-        assertEquals(0x02, swapped[4].u())
+        assertEquals(0x01, swapped[4].u())
         assertEquals(0, swapped[6].u())
 
         ButtonMap.leftTrigger = ButtonMap.TriggerMode.DIGITAL_R2
@@ -156,7 +164,7 @@ class HidReportTest {
     fun unmappedR2StillPullsTheTriggerAndNotStart() {
         ButtonMap.setButton(7, ButtonMap.UNMAPPED)
         val report = HidReport.encode(ControllerSnapshot(buttons = Pad.R2))
-        assertEquals(0x02, report[4].u())
+        assertEquals(0x01, report[4].u())
         assertEquals(0, report[6].u())
         assertEquals(0, report[7].u())
     }

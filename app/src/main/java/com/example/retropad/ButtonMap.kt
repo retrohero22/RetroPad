@@ -94,8 +94,39 @@ object ButtonMap {
     fun load(context: Context) {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         buttons = parseButtons(prefs.getString(KEY_BUTTONS, null))
-        leftTrigger = parseMode(prefs.getString(KEY_LEFT, null), TriggerMode.ANALOG_LEFT)
-        rightTrigger = parseMode(prefs.getString(KEY_RIGHT, null), TriggerMode.ANALOG_RIGHT)
+        val orderFixed = prefs.getBoolean(KEY_TRIGGER_ORDER, false)
+        val corrected = modesAfterTriggerOrderFix(
+            left = parseMode(prefs.getString(KEY_LEFT, null), TriggerMode.ANALOG_LEFT),
+            right = parseMode(prefs.getString(KEY_RIGHT, null), TriggerMode.ANALOG_RIGHT),
+            fixed = orderFixed,
+        )
+        leftTrigger = corrected.first
+        rightTrigger = corrected.second
+        if (!orderFixed) {
+            prefs.edit().apply {
+                putBoolean(KEY_TRIGGER_ORDER, true)
+                putString(KEY_LEFT, corrected.first.name)
+                putString(KEY_RIGHT, corrected.second.name)
+                apply()
+            }
+        }
+    }
+
+    /**
+     * 1.7 and earlier put R2 on the bit the game reads as the left trigger.
+     * The settings workaround was Left trigger = Analog right and Right trigger = Analog left.
+     * The report is corrected, so that exact pair returns to the straight default once.
+     * A different saved pair is a choice and stays. Choosing the crossed pair again is kept.
+     */
+    internal fun modesAfterTriggerOrderFix(
+        left: TriggerMode,
+        right: TriggerMode,
+        fixed: Boolean,
+    ): Pair<TriggerMode, TriggerMode> {
+        if (!fixed && left == TriggerMode.ANALOG_RIGHT && right == TriggerMode.ANALOG_LEFT) {
+            return TriggerMode.ANALOG_LEFT to TriggerMode.ANALOG_RIGHT
+        }
+        return left to right
     }
 
     fun save(context: Context) {
@@ -171,6 +202,7 @@ object ButtonMap {
     private const val KEY_BUTTONS = "buttonMap"
     private const val KEY_LEFT = "triggerLeft"
     private const val KEY_RIGHT = "triggerRight"
+    private const val KEY_TRIGGER_ORDER = "triggerOrderFixed"
 }
 
 data class MappedControls(

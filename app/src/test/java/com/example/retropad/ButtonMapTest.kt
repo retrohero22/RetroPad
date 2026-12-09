@@ -94,4 +94,31 @@ class ButtonMapTest {
             ButtonMap.parseMode("nope", ButtonMap.TriggerMode.OFF),
         )
     }
+
+    @Test
+    fun swappedTriggerWorkaroundReturnsToTheStraightDefaultOnce() {
+        val restored = ButtonMap.modesAfterTriggerOrderFix(
+            left = ButtonMap.TriggerMode.ANALOG_RIGHT,
+            right = ButtonMap.TriggerMode.ANALOG_LEFT,
+            fixed = false,
+        )
+        assertEquals(ButtonMap.TriggerMode.ANALOG_LEFT, restored.first)
+        assertEquals(ButtonMap.TriggerMode.ANALOG_RIGHT, restored.second)
+
+        val chosen = ButtonMap.modesAfterTriggerOrderFix(
+            left = ButtonMap.TriggerMode.ANALOG_RIGHT,
+            right = ButtonMap.TriggerMode.ANALOG_LEFT,
+            fixed = true,
+        )
+        assertEquals(ButtonMap.TriggerMode.ANALOG_RIGHT, chosen.first)
+        assertEquals(ButtonMap.TriggerMode.ANALOG_LEFT, chosen.second)
+
+        val other = ButtonMap.modesAfterTriggerOrderFix(
+            left = ButtonMap.TriggerMode.ANALOG_LEFT,
+            right = ButtonMap.TriggerMode.ANALOG_RIGHT,
+            fixed = false,
+        )
+        assertEquals(ButtonMap.TriggerMode.ANALOG_LEFT, other.first)
+        assertEquals(ButtonMap.TriggerMode.ANALOG_RIGHT, other.second)
+    }
 }
