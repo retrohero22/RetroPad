@@ -40,6 +40,7 @@ import com.example.retropad.ui.theme.Sage
 fun HomeScreen(
     status: ConnectionSnapshot,
     onPair: () -> Unit,
+    onDisconnect: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
     AppScaffold(
@@ -68,6 +69,12 @@ fun HomeScreen(
                 Text(
                     text = stringResource(R.string.pair_device),
                     style = MaterialTheme.typography.titleMedium,
+                )
+            }
+            if (status.link == LinkState.Connected || status.link == LinkState.Connecting) {
+                GlassButton(
+                    text = stringResource(R.string.disconnect_device),
+                    onClick = onDisconnect,
                 )
             }
             Text(
@@ -183,6 +190,7 @@ private fun HomeConnectedPreview() {
                 devices = listOf("MacBook Pro"),
             ),
             onPair = {},
+            onDisconnect = {},
             onOpenSettings = {},
         )
     }
@@ -195,6 +203,7 @@ private fun HomeWaitingPreview() {
         HomeScreen(
             status = ConnectionSnapshot(link = LinkState.Ready),
             onPair = {},
+            onDisconnect = {},
             onOpenSettings = {},
         )
     }

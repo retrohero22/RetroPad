@@ -24,6 +24,8 @@ class HidGamepadService : Service() {
     }
     private var lastReport = ByteArray(0)
     private var discoverable = false
+    @Volatile
+    private var holdOff = false
     private var identityReceiverRegistered = false
     private val mainHandler = Handler(Looper.getMainLooper())
     private val reapplyIdentity = Runnable { reapplyGamepadIdentity() }
@@ -35,7 +37,7 @@ class HidGamepadService : Service() {
             if (state != BluetoothDevice.BOND_BONDED) return
             val device = intent.bondedDevice() ?: return
             executor.execute {
-                if (!shouldConnect(device)) return@execute
+                if (holdOff || !shouldConnect(device)) return@execute
                 try {
                     hidDevice?.connect(device)
                 } catch (_: SecurityException) {
@@ -59,10 +61,25 @@ class HidGamepadService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        when (intent?.action) {
+            ACTION_DISCONNECT -> {
+                setHoldOff(true)
+                executor.execute { disconnectHost() }
+            }
+            ACTION_RESUME -> {
+                setHoldOff(false)
+                executor.execute { connectKnownHosts() }
+            }
+        }
+        return START_STICKY
+    }
+
     override fun onCreate() {
         super.onCreate()
         StickProcessor.load(this)
         ButtonMap.load(this)
+        holdOff = getSharedPreferences(PREFS, MODE_PRIVATE).getBoolean(KEY_HOLD_OFF, false)
         GamepadBridge.attach(reporter)
         val filter = IntentFilter(BluetoothDevice.ACTION_BOND_STATE_CHANGED)
         if (Build.VERSION.SDK_INT >= 33) {
@@ -150,6 +167,20 @@ class HidGamepadService : Service() {
         }
 
         override fun onConnectionStateChanged(device: BluetoothDevice, state: Int) {
+            if (holdOff &&
+                (state == BluetoothProfile.STATE_CONNECTING || state == BluetoothProfile.STATE_CONNECTED)
+            ) {
+                if (hostDevice == device) hostDevice = null
+                try {
+                    hidDevice?.disconnect(device)
+                } catch (_: SecurityException) {
+                }
+                ConnectionStatus.update(
+                    LinkState.Disconnecting,
+                    devices = listOfNotNull(deviceLabel(device)),
+                )
+                return
+            }
             when (state) {
                 BluetoothProfile.STATE_CONNECTED -> {
                     hostDevice = device
@@ -215,7 +246,22 @@ class HidGamepadService : Service() {
         }
     }
 
+    private fun setHoldOff(enabled: Boolean) {
+        holdOff = enabled
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean(KEY_HOLD_OFF, enabled).apply()
+    }
+
+    private fun disconnectHost() {
+        val hid = hidDevice ?: return
+        val host = hostDevice ?: return
+        try {
+            hid.disconnect(host)
+        } catch (_: SecurityException) {
+        }
+    }
+
     private fun connectKnownHosts() {
+        if (holdOff) return
         if (checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT) !=
             PackageManager.PERMISSION_GRANTED
         ) {
@@ -320,6 +366,9 @@ class HidGamepadService : Service() {
     companion object {
         private const val PREFS = "retroidpad"
         private const val KEY_HOST = "lastHost"
+        private const val KEY_HOLD_OFF = "holdOff"
+        const val ACTION_DISCONNECT = "com.example.retropad.DISCONNECT"
+        const val ACTION_RESUME = "com.example.retropad.RESUME"
     }
 }
 

@@ -88,6 +88,7 @@ class MainActivity : AppCompatActivity() {
                         else -> HomeScreen(
                             status = status,
                             onPair = { requestDiscoverable() },
+                            onDisconnect = { disconnectHost() },
                             onOpenSettings = { screen = SCREEN_SETTINGS },
                         )
                     }
@@ -166,6 +167,7 @@ class MainActivity : AppCompatActivity() {
         }
         val discoverableIntent = Intent(BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE)
         discoverableIntent.putExtra(BluetoothAdapter.EXTRA_DISCOVERABLE_DURATION, 300)
+        sendHidCommand(HidGamepadService.ACTION_RESUME)
         try {
             startActivity(discoverableIntent)
         } catch (_: SecurityException) {
@@ -178,6 +180,14 @@ class MainActivity : AppCompatActivity() {
 
     private fun startHidService() {
         startForegroundService(Intent(this, HidGamepadService::class.java))
+    }
+
+    private fun disconnectHost() {
+        sendHidCommand(HidGamepadService.ACTION_DISCONNECT)
+    }
+
+    private fun sendHidCommand(action: String) {
+        startForegroundService(Intent(this, HidGamepadService::class.java).setAction(action))
     }
 
     override fun onRequestPermissionsResult(

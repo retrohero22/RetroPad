@@ -3,6 +3,7 @@
     <string name="settings">Settings</string>
     <string name="back">Back</string>
     <string name="pair_device">Pair device</string>
+    <string name="disconnect_device">Disconnect</string>
     <string name="keep_open">Leave RetroPad open. Sticks and buttons are sent to the Mac.</string>
     <string name="connection_heading">Connection</string>
     <string name="status_starting">Starting</string>
