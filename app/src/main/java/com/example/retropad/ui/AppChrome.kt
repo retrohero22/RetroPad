@@ -37,10 +37,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.retropad.R
-import com.example.retropad.ui.theme.Forest
+import com.example.retropad.ui.theme.ButtonLabel
+import com.example.retropad.ui.theme.Coral
 import com.example.retropad.ui.theme.Ink
-import com.example.retropad.ui.theme.InkMid
-import com.example.retropad.ui.theme.Lime
+import com.example.retropad.ui.theme.Page
+import com.example.retropad.ui.theme.PageDeep
+import com.example.retropad.ui.theme.PageMid
 import com.example.retropad.ui.theme.Sage
 import com.example.retropad.ui.theme.Tile
 import com.example.retropad.ui.theme.TileBorder
@@ -60,9 +62,9 @@ fun AppScaffold(
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    0f to Ink,
-                    0.55f to InkMid,
-                    1f to Forest,
+                    0f to Page,
+                    0.55f to PageMid,
+                    1f to PageDeep,
                 ),
             ),
     ) {
@@ -109,8 +111,8 @@ fun GlassTile(
             .background(Tile)
             .background(
                 Brush.verticalGradient(
-                    0f to Color.White.copy(alpha = 0.07f),
-                    0.55f to Color.Transparent,
+                    0f to Color.White.copy(alpha = 0.45f),
+                    0.7f to Color.Transparent,
                 ),
             )
             .border(1.dp, TileBorder, TileShape)
@@ -128,29 +130,29 @@ fun GlassButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
-            .background(Color.White.copy(alpha = 0.1f))
+            .background(Coral)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(vertical = 14.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text = text, color = Color.White, fontSize = 16.sp)
+        Text(text = text, color = ButtonLabel, fontSize = 16.sp)
     }
 }
 
 @Composable
 fun glassSliderColors() = SliderDefaults.colors(
-    thumbColor = Lime,
-    activeTrackColor = Lime,
-    inactiveTrackColor = Color.White.copy(alpha = 0.16f),
+    thumbColor = Coral,
+    activeTrackColor = Coral,
+    inactiveTrackColor = Ink.copy(alpha = 0.16f),
 )
 
 @Composable
 fun glassSwitchColors() = SwitchDefaults.colors(
-    checkedThumbColor = Color.White,
-    checkedTrackColor = Lime,
+    checkedThumbColor = ButtonLabel,
+    checkedTrackColor = Coral,
     checkedBorderColor = Color.Transparent,
     uncheckedThumbColor = Sage,
-    uncheckedTrackColor = Color.White.copy(alpha = 0.14f),
+    uncheckedTrackColor = Ink.copy(alpha = 0.14f),
     uncheckedBorderColor = Color.Transparent,
 )
 
@@ -179,7 +181,7 @@ private fun AppHeader(
         Text(
             text = title,
             modifier = Modifier.weight(1f),
-            color = Color.White,
+            color = Ink,
             fontSize = 22.sp,
             fontWeight = FontWeight.Medium,
         )
@@ -199,14 +201,14 @@ private fun HeaderButton(icon: Int, description: String, onClick: () -> Unit) {
         modifier = Modifier
             .size(40.dp)
             .clip(CircleShape)
-            .background(Color.White.copy(alpha = 0.08f))
+            .background(PageDeep)
             .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             painter = painterResource(icon),
             contentDescription = description,
-            tint = Color.White,
+            tint = Ink,
             modifier = Modifier.size(20.dp),
         )
     }

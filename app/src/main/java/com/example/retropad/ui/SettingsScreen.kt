@@ -22,7 +22,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -33,6 +32,7 @@ import com.example.retropad.R
 import com.example.retropad.ScreenDim
 import com.example.retropad.StickProcessor
 import com.example.retropad.ui.theme.RetroPadTheme
+import com.example.retropad.ui.theme.Ink
 import com.example.retropad.ui.theme.Sage
 import kotlin.math.roundToInt
 
@@ -61,7 +61,7 @@ fun SettingsScreen(onBack: () -> Unit, onOpenMapping: () -> Unit) {
                     Column(Modifier.weight(1f)) {
                         Text(
                             text = stringResource(R.string.button_mapping),
-                            color = Color.White,
+                            color = Ink,
                             style = MaterialTheme.typography.titleMedium,
                         )
                         Spacer(Modifier.height(4.dp))
@@ -92,7 +92,7 @@ private fun ScreenDimControl() {
             Text(
                 text = stringResource(R.string.screen_dim),
                 modifier = Modifier.weight(1f),
-                color = Color.White,
+                color = Ink,
                 style = MaterialTheme.typography.titleMedium,
             )
             Switch(
@@ -121,7 +121,7 @@ private fun ScreenDimControl() {
             )
             Text(
                 text = stringResource(R.string.screen_dim_seconds, seconds.roundToInt()),
-                color = Color.White,
+                color = Ink,
                 style = MaterialTheme.typography.titleMedium,
             )
         }
@@ -157,12 +157,12 @@ private fun DeadzoneControl() {
             Text(
                 text = stringResource(R.string.deadzone),
                 modifier = Modifier.weight(1f),
-                color = Color.White,
+                color = Ink,
                 style = MaterialTheme.typography.titleMedium,
             )
             Text(
                 text = stringResource(R.string.deadzone_value, (deadzone * 100).roundToInt()),
-                color = Color.White,
+                color = Ink,
                 style = MaterialTheme.typography.headlineSmall,
             )
         }
@@ -191,15 +191,15 @@ private fun InvertControl() {
         StickSwitch(stringResource(R.string.invert_left_y), StickProcessor.invertLY) {
             StickProcessor.invertLY = it
         }
-        HorizontalDivider(color = Color.White.copy(alpha = 0.08f))
+        HorizontalDivider(color = Ink.copy(alpha = 0.12f))
         StickSwitch(stringResource(R.string.invert_left_x), StickProcessor.invertLX) {
             StickProcessor.invertLX = it
         }
-        HorizontalDivider(color = Color.White.copy(alpha = 0.08f))
+        HorizontalDivider(color = Ink.copy(alpha = 0.12f))
         StickSwitch(stringResource(R.string.invert_right_y), StickProcessor.invertRY) {
             StickProcessor.invertRY = it
         }
-        HorizontalDivider(color = Color.White.copy(alpha = 0.08f))
+        HorizontalDivider(color = Ink.copy(alpha = 0.12f))
         StickSwitch(stringResource(R.string.invert_right_x), StickProcessor.invertRX) {
             StickProcessor.invertRX = it
         }
@@ -223,7 +223,7 @@ private fun StickSwitch(
         Text(
             text = title,
             modifier = Modifier.weight(1f),
-            color = Color.White,
+            color = Ink,
             style = MaterialTheme.typography.bodyLarge,
         )
         Switch(
@@ -255,7 +255,7 @@ private fun CenterSticksControl() {
     GlassTile(modifier = Modifier.fillMaxWidth()) {
         Text(
             text = stringResource(R.string.center_sticks),
-            color = Color.White,
+            color = Ink,
             style = MaterialTheme.typography.titleMedium,
         )
         Spacer(Modifier.height(6.dp))

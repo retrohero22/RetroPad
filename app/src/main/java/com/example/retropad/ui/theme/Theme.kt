@@ -2,29 +2,29 @@ package com.example.retropad.ui.theme
 
 import android.app.Activity
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
-private val RetroPadColorScheme = darkColorScheme(
-    primary = Lime,
-    onPrimary = Ink,
+private val RetroPadColorScheme = lightColorScheme(
+    primary = Coral,
+    onPrimary = ButtonLabel,
     primaryContainer = TileSolid,
-    onPrimaryContainer = Color.White,
+    onPrimaryContainer = Ink,
     secondary = Sage,
     onSecondary = Ink,
-    background = Ink,
-    onBackground = Color.White,
+    background = Page,
+    onBackground = Ink,
     surface = TileSolid,
-    onSurface = Color.White,
+    onSurface = Ink,
     surfaceVariant = TileSolid,
     onSurfaceVariant = Sage,
     outline = TileBorder,
-    error = Color(0xFFFFB4AB),
-    onError = Color(0xFF690005),
+    error = Color(0xFFB23A3A),
+    onError = ButtonLabel,
 )
 
 @Composable
@@ -34,8 +34,8 @@ fun RetroPadTheme(content: @Composable () -> Unit) {
         SideEffect {
             val window = (view.context as Activity).window
             val controller = WindowCompat.getInsetsController(window, view)
-            controller.isAppearanceLightStatusBars = false
-            controller.isAppearanceLightNavigationBars = false
+            controller.isAppearanceLightStatusBars = true
+            controller.isAppearanceLightNavigationBars = true
         }
     }
     MaterialTheme(

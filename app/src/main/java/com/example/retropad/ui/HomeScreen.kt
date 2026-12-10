@@ -31,8 +31,9 @@ import com.example.retropad.ConnectionSnapshot
 import com.example.retropad.LinkState
 import com.example.retropad.R
 import com.example.retropad.UnavailableReason
+import com.example.retropad.ui.theme.ButtonLabel
+import com.example.retropad.ui.theme.Coral
 import com.example.retropad.ui.theme.Ink
-import com.example.retropad.ui.theme.Lime
 import com.example.retropad.ui.theme.RetroPadTheme
 import com.example.retropad.ui.theme.Sage
 
@@ -62,8 +63,8 @@ fun HomeScreen(
                     .height(56.dp),
                 shape = RoundedCornerShape(18.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Lime,
-                    contentColor = Ink,
+                    containerColor = Coral,
+                    contentColor = ButtonLabel,
                 ),
             ) {
                 Text(
@@ -112,7 +113,7 @@ private fun ConnectionCard(status: ConnectionSnapshot) {
                 Text(
                     text = connectionTitle(status),
                     style = MaterialTheme.typography.headlineSmall,
-                    color = Color.White,
+                    color = Ink,
                 )
                 Spacer(Modifier.height(6.dp))
                 DeviceLines(status)
@@ -173,7 +174,7 @@ private fun connectionDetail(status: ConnectionSnapshot): String {
 @Composable
 private fun statusColor(link: LinkState): Color {
     return when (link) {
-        LinkState.Connected -> Lime
+        LinkState.Connected -> Coral
         LinkState.Connecting, LinkState.Disconnecting -> Color(0xFFE6A100)
         LinkState.Starting, LinkState.Ready -> Sage
         LinkState.Unavailable -> MaterialTheme.colorScheme.error

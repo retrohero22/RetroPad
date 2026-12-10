@@ -16,6 +16,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -26,7 +27,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -35,6 +35,8 @@ import androidx.compose.ui.unit.dp
 import com.example.retropad.ButtonMap
 import com.example.retropad.GamepadBridge
 import com.example.retropad.R
+import com.example.retropad.ui.theme.Coral
+import com.example.retropad.ui.theme.Ink
 import com.example.retropad.ui.theme.RetroPadTheme
 import com.example.retropad.ui.theme.Sage
 import com.example.retropad.ui.theme.TileSolid
@@ -125,7 +127,7 @@ fun MappingScreen(onBack: () -> Unit) {
                             Spacer(Modifier.height(4.dp))
                             Text(
                                 text = hidLabel(target),
-                                color = Color.White,
+                                color = Ink,
                                 style = MaterialTheme.typography.titleMedium,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
@@ -215,7 +217,7 @@ private fun TriggerTile(title: String, mode: ButtonMap.TriggerMode, onClick: () 
         Spacer(Modifier.height(4.dp))
         Text(
             text = stringResource(triggerModeLabel(mode)),
-            color = Color.White,
+            color = Ink,
             style = MaterialTheme.typography.titleMedium,
         )
     }
@@ -260,8 +262,8 @@ private fun <T> OptionDialog(
         onDismissRequest = onDismiss,
         shape = RoundedCornerShape(28.dp),
         containerColor = TileSolid,
-        titleContentColor = Color.White,
-        textContentColor = Color.White,
+        titleContentColor = Ink,
+        textContentColor = Ink,
         title = { Text(title) },
         text = {
             Column(
@@ -277,16 +279,23 @@ private fun <T> OptionDialog(
                             .padding(vertical = 2.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        RadioButton(selected = value == selected, onClick = { onSelect(value) })
+                        RadioButton(
+                            selected = value == selected,
+                            onClick = { onSelect(value) },
+                            colors = RadioButtonDefaults.colors(
+                                selectedColor = Coral,
+                                unselectedColor = Sage,
+                            ),
+                        )
                         Spacer(Modifier.width(8.dp))
-                        Text(label, color = Color.White)
+                        Text(label, color = Ink)
                     }
                 }
             }
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.mapping_done))
+                Text(stringResource(R.string.mapping_done), color = Coral)
             }
         },
     )
