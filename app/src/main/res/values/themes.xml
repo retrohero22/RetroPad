@@ -2,7 +2,7 @@
 <resources>
     <style name="Theme.RetroPad" parent="Theme.AppCompat.NoActionBar">
         <item name="android:windowBackground">#FF07140E</item>
-        <item name="android:windowSplashScreenIconBackgroundColor">@android:color/white</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/ic_launcher_background</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">false</item>
