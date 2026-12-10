@@ -33,6 +33,7 @@ import com.example.retropad.R
 import com.example.retropad.UnavailableReason
 import com.example.retropad.ui.theme.ButtonLabel
 import com.example.retropad.ui.theme.Coral
+import com.example.retropad.ui.theme.CoralDeep
 import com.example.retropad.ui.theme.Ink
 import com.example.retropad.ui.theme.RetroPadTheme
 import com.example.retropad.ui.theme.Sage
@@ -63,7 +64,7 @@ fun HomeScreen(
                     .height(56.dp),
                 shape = RoundedCornerShape(18.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Coral,
+                    containerColor = CoralDeep,
                     contentColor = ButtonLabel,
                 ),
             ) {
