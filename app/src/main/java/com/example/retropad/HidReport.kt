@@ -90,18 +90,20 @@ object HidReport {
     }
 
     /**
-     * macOS treats button 7 as Select and button 8 as Start on this generic pad.
-     * Those are our L2 and R2 slots, which is why the triggers paused the game
-     * and opened the map. Select and Start take those slots. Digital L2 and R2
-     * move to the slots Select and Start used to occupy.
+     * On this Mac, button 7 is Select, button 8 is Start, and buttons 9 and 10
+     * are the stick clicks. Select and Start take 7 and 8. L3 and R3 take 9 and
+     * 10. A digital L2 or R2 press moves past those, so a trigger does not click
+     * a stick. The trigger click bits are unchanged.
      */
     internal fun macButtons(buttons: Int): Int {
-        val moved = Pad.L2 or Pad.R2 or Pad.SELECT or Pad.START
+        val moved = Pad.L2 or Pad.R2 or Pad.SELECT or Pad.START or Pad.L3 or Pad.R3
         var out = buttons and moved.inv()
         if ((buttons and Pad.SELECT) != 0) out = out or Pad.L2
         if ((buttons and Pad.START) != 0) out = out or Pad.R2
-        if ((buttons and Pad.L2) != 0) out = out or Pad.SELECT
-        if ((buttons and Pad.R2) != 0) out = out or Pad.START
+        if ((buttons and Pad.L3) != 0) out = out or Pad.SELECT
+        if ((buttons and Pad.R3) != 0) out = out or Pad.START
+        if ((buttons and Pad.L2) != 0) out = out or Pad.L3
+        if ((buttons and Pad.R2) != 0) out = out or Pad.R3
         return out
     }
 

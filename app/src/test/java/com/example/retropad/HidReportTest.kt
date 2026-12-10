@@ -65,7 +65,7 @@ class HidReportTest {
         val digital = HidReport.encode(ControllerSnapshot(buttons = Pad.L2))
         assertEquals(0x02, digital[4].u())
         assertEquals(0, digital[6].u())
-        assertEquals(Pad.SELECT shr 8, digital[7].u())
+        assertEquals(Pad.L3 shr 8, digital[7].u())
 
         val noise = HidReport.encode(ControllerSnapshot(leftTrigger = 0.05f))
         assertEquals(0, noise[4].u())
@@ -153,7 +153,7 @@ class HidReportTest {
         val digital = HidReport.encode(ControllerSnapshot(leftTrigger = 1f))
         assertEquals(0, digital[4].u())
         assertEquals(0, digital[6].u())
-        assertEquals(Pad.START shr 8, digital[7].u())
+        assertEquals(Pad.R3 shr 8, digital[7].u())
 
         val light = HidReport.encode(ControllerSnapshot(leftTrigger = 0.05f))
         assertEquals(0, light[4].u())
@@ -179,8 +179,20 @@ class HidReportTest {
         assertEquals(Pad.R2, start[6].u())
         assertEquals(0, start[7].u())
 
-        assertEquals(Pad.SELECT shr 8, HidReport.macButtons(Pad.L2) shr 8)
-        assertEquals(Pad.START shr 8, HidReport.macButtons(Pad.R2) shr 8)
+        assertEquals(Pad.L3 shr 8, HidReport.macButtons(Pad.L2) shr 8)
+        assertEquals(Pad.R3 shr 8, HidReport.macButtons(Pad.R2) shr 8)
+    }
+
+    @Test
+    fun stickClicksUseTheButtonsTheMacReads() {
+        val left = HidReport.encode(ControllerSnapshot(buttons = Pad.L3))
+        assertEquals(0, left[6].u())
+        assertEquals(Pad.SELECT shr 8, left[7].u())
+
+        val right = HidReport.encode(ControllerSnapshot(buttons = Pad.R3))
+        assertEquals(0, right[6].u())
+        assertEquals(Pad.START shr 8, right[7].u())
+        assertEquals(0, right[4].u())
     }
 
     @Test

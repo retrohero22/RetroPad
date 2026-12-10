@@ -22,8 +22,8 @@ android {
         applicationId = "com.example.retropad"
         minSdk = 28
         targetSdk = 37
-        versionCode = 14
-        versionName = "1.12"
+        versionCode = 15
+        versionName = "1.13"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
