@@ -32,6 +32,7 @@ import com.example.retropad.LinkState
 import com.example.retropad.R
 import com.example.retropad.UnavailableReason
 import com.example.retropad.ui.theme.ButtonLabel
+import com.example.retropad.ui.theme.Connected
 import com.example.retropad.ui.theme.Coral
 import com.example.retropad.ui.theme.CoralDeep
 import com.example.retropad.ui.theme.Ink
@@ -175,7 +176,7 @@ private fun connectionDetail(status: ConnectionSnapshot): String {
 @Composable
 private fun statusColor(link: LinkState): Color {
     return when (link) {
-        LinkState.Connected -> Coral
+        LinkState.Connected -> Connected
         LinkState.Connecting, LinkState.Disconnecting -> Color(0xFFE6A100)
         LinkState.Starting, LinkState.Ready -> Sage
         LinkState.Unavailable -> MaterialTheme.colorScheme.error
